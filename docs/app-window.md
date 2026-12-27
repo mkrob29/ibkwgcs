@@ -10,6 +10,12 @@ and the network downloads you start.
 - Closing the window quits the Studio. If a job is running, it asks first: the job stops when
   the Studio quits.
 
+## First game
+
+Open a team and choose **New game**, **Open game folder…** or **Open exported game (.zip)…**.
+The game menu and workspace tabs appear once a game is available. Removing the last
+game from the list brings back these three choices.
+
 ## Top bar
 
 | | |

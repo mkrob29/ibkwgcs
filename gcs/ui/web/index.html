@@ -31,6 +31,7 @@ button { cursor: pointer; }
 #gamebtn { display: flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 0 12px; height: 38px; margin-right: 8px; }
 #gamebtn:hover { background: rgba(0,0,0,.34); }
 .chip { width: 11px; height: 11px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.45); display: inline-block; flex: none; }
+#top.no-game :is(nav, #gamebtn, #job) { display: none !important; }
 #top nav { display: flex; gap: 2px; flex: none; }
 #top nav a { display: flex; align-items: center; gap: 8px; padding: 0 14px; white-space: nowrap; height: 38px; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
 #top nav a:hover { background: rgba(0,0,0,.2); }
@@ -175,7 +176,7 @@ table a { color: var(--text); }
 </style>
 </head>
 <body>
-<header id="top">
+<header id="top" class="no-game">
   <div id="brand"><img src="assets/logo.png" alt=""><span>IBKW Game Center Studio</span></div>
   <button id="gamebtn" aria-haspopup="true"></button>
   <nav>

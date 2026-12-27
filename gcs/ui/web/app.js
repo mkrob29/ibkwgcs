@@ -31,11 +31,6 @@ async function api(path, body) {
 const call = async (path, body, ok) => { try { const d = await api(path, body); if (ok) toast(ok); return d; } catch (e) { toast(e.message, true); return null; } };
 async function load() {
   G = await api("state?team=" + activeTeam); if (!G.games.find(g => g.id === cur)) cur = G.games[0]?.id; render();
-  try { sessionStorage.setItem("gcs.state." + activeTeam, JSON.stringify(G)); } catch (e) { /* full: no instant start next time */ }
-}
-function loadCached() {           // back from a tool page: show the last state at once, load() refreshes it
-  try { const c = JSON.parse(sessionStorage.getItem("gcs.state." + activeTeam) || "null"); if (!c?.games) return;
-    G = c; if (!G.games.find(g => g.id === cur)) cur = G.games[0]?.id; render(); } catch (e) { G = null; }
 }
 async function pick(kind, title, def) { const d = await call("pick", { kind, title, default: def || "" }); return d?.path || (kind === "files" ? [] : ""); }
 const setGame = (changes, ok = "Saved") => call("settings", { game: game().id, changes }, ok).then(d => d && load());
@@ -101,8 +96,14 @@ const seg = (name, opts, val) => `<span class="seg" data-seg="${name}">${opts.ma
 // ------------------------------------------------------------ top bar
 function topbar(route) {
   const g = game();
-  const [us, them] = (g?.score || "–:–").split(":");
-  $("gamebtn").innerHTML = g ? `<span class="chip" style="background:${esc(g.opponent.color)}"></span><b>${esc(g.opponent.short)}</b> <span>${us}:${them}</span> <span class="muted small">${esc(g.date || "")}</span> ${bi("chevron-down")}` : `Open a game ${bi("chevron-down")}`;
+  $("top").classList.toggle("no-game", !g);
+  if (!g) {
+    $("menu").classList.remove("on");
+    $("menu").replaceChildren();
+    return;
+  }
+  const [us, them] = (g.score || "–:–").split(":");
+  $("gamebtn").innerHTML = `<span class="chip" style="background:${esc(g.opponent.color)}"></span><b>${esc(g.opponent.short)}</b> <span>${us}:${them}</span> <span class="muted small">${esc(g.date || "")}</span> ${bi("chevron-down")}`;
   for (const a of document.querySelectorAll("#top nav a")) a.classList.toggle("on", route === a.dataset.n);
   $("menu").innerHTML = G.games.map(x => `<a href="#" data-g="${esc(x.id)}" class="${x.id === cur ? "on" : ""}"><span class="chip" style="background:${esc(x.opponent.color)}"></span>
     <span><b>${esc(x.title || x.id)}</b><small>${esc(x.folder)}</small></span><span class="muted small">${esc(x.date || "")}</span></a>`).join("") +
@@ -115,12 +116,20 @@ $("gamebtn").onclick = () => { const m = $("menu"), r = $("gamebtn").getBounding
 $("menu").onclick = async e => {
   const a = e.target.closest("[data-g]");
   if (a) { e.preventDefault(); cur = a.dataset.g; localStorage.setItem("gcs.game." + activeTeam, cur); ui.nper = null; $("menu").classList.remove("on"); render(); return; }
-  const act = e.target.closest("[data-act]")?.dataset.act;
-  if (!act) return;
-  e.preventDefault(); $("menu").classList.remove("on");
-  if (act === "add") { const f = await pick("folder", "Choose a game folder"); if (f) { const d = await call("add", { team: activeTeam, folder: f }, "Game added"); if (d) { cur = d.game; await load(); } } }
-  if (act === "openzip") { const z = await pick("file", "Choose an exported game (.zip)"); if (!z) return; const f = await pick("folder", "Where should the game folder go?"); if (f) { const d = await call("folder_open", { team: activeTeam, source: z, folder: f }, "Game opened"); if (d) { cur = d.game; await load(); } } }
 };
+
+// The game menu and empty workspace use the same local import flow.
+async function openGame(archive) {
+  const source = archive ? await pick("file", "Choose an exported game (.zip)") : null;
+  if (archive && !source) return;
+  const folder = await pick("folder", archive ? "Where should the game folder go?" : "Choose a game folder");
+  if (!folder) return;
+  const result = await call(archive ? "folder_open" : "add", {team: activeTeam, folder, source}, "Game opened");
+  if (!result) return;
+  cur = result.game;
+  localStorage.setItem("gcs.game." + activeTeam, cur);
+  await load();
+}
 
 // ------------------------------------------------------------ tools
 function tools(id) {
@@ -461,7 +470,7 @@ function settingsPage(sec) {
 
 // ------------------------------------------------------------ new game
 function newGame() {
-  return `<div class="pane" style="max-width:760px;margin:0 auto"><div class="phead">${bi("plus-lg")}<h1>New game</h1></div>
+  return `<div class="pane" style="max-width:760px;margin:0 auto"><div class="phead">${bi("plus-lg")}<h1>New game</h1>${G.games.length ? "" : '<span class="spacer"></span><a class="btn ghost" href="#tools">Cancel</a>'}</div>
     <div class="form">
       <label class="f">Date<input type="date" id="ng-date"></label>
       <label class="f">Floorballflash id<input type="number" id="ng-flash" placeholder="16386"></label>
@@ -969,6 +978,10 @@ document.addEventListener("click", async e => {
   const a = e.target.closest("[data-act]")?.dataset.act;
   if (!a) return;
   e.preventDefault();
+  if (a === "add" || a === "openzip") {
+    $("menu").classList.remove("on");
+    return openGame(a === "openzip");
+  }
   if (a === "sources") { const fs = (await pick("files", "Choose the camera's files")).sort((x, y) => x.localeCompare(y, undefined, { numeric: true })); if (fs.length) setGame({ sources: fs }, `${fs.length} files`); }
   if (a === "quitapp") { if (G.jobs.some(j => j.status === "running") && !confirm("Jobs are still running and will be stopped. Quit anyway?")) return; await call("quit", {}); document.body.innerHTML = `<div style="padding:60px;font:18px sans-serif;color:#eee">The Studio has quit. You can close this window.</div>`; return; }
   if (a === "installcompute") { const d = await call("install_compute", {}, "Installing…"); if (d) load(); return; }
@@ -1065,10 +1078,20 @@ function render() {
   const r = location.hash.slice(1) || "tools";
   const [a, b] = r.split("/");
   topbar(a);
-  const machine = !G.games.length && a === "tools" && b === "system";      // This computer works without a game
-  $("main").innerHTML = machine ? toolPane(G.tools.find(x => x.id === "system"), { id: "", status: {}, have: {} })
-    : !G.games.length && !["new", "job", "help"].includes(a) ? `<div class="pane"><h1>No games yet</h1><div class="row" style="margin-top:14px"><a class="btn primary" href="#new">${bi("plus-lg")}New game</a><button class="btn" data-act="add">${bi("folder2-open")}Open game folder…</button><a class="btn ghost" href="#tools/system">${bi("cpu")}This computer</a></div></div>`
-    : a === "help" ? helpPage(b) : a === "low" ? lowPage(b) : a === "settings" ? settingsPage(b) : a === "export" ? exportsPage(b) : a === "open" ? openTool(b) : a === "new" ? newGame() : a === "job" ? jobPage(b) : tools(b);
+  if (!G.games.length && a !== "new") {
+    if (location.hash) history.replaceState(null, "", location.pathname + "?team=" + activeTeam);
+    $("main").innerHTML = `<div class="pane" style="max-width:760px;margin:6vh auto">
+      <h1>No games yet</h1>
+      <p class="muted">Create a game for a new recording or open a saved game.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <a class="btn primary" href="#new">${bi("plus-lg")}New game</a>
+        <button class="btn" data-act="add">${bi("folder2-open")}Open game folder…</button>
+        <button class="btn" data-act="openzip">${bi("file-earmark-zip")}Open exported game (.zip)…</button>
+      </div></div>`;
+    return;
+  }
+  $("main").innerHTML = a === "new" ? newGame()
+    : a === "help" ? helpPage(b) : a === "low" ? lowPage(b) : a === "settings" ? settingsPage(b) : a === "export" ? exportsPage(b) : a === "open" ? openTool(b) : a === "job" ? jobPage(b) : tools(b);
   if (a !== "open") window.scrollTo(0, 0);
   if ($("qrep")) qReport();
 }
@@ -1083,7 +1106,6 @@ async function qReport() {
 }
 addEventListener("hashchange", () => { if (!location.hash.startsWith("#open/")) T.key = null; });   // #17: reopening a tool reloads its data
 addEventListener("hashchange", render);
-loadCached();
 load().catch(e => { $("main").innerHTML = `<div class="pane err">The Studio's server does not answer: ${esc(e.message)}</div>`; });
 
 // #2: the new game's folder name follows date + abbreviation until the person edits it
