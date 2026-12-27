@@ -96,7 +96,7 @@ from it by default), `alt.use_for_shots` (tag shots on its straightened view).
 | | Key | |
 |---|---|---|
 | Team colors / Neutral gray | `output.palette` (`team` / `neutral`) | Color scheme of the graphics |
-| Logo | `output.logo` | The IBKW logo on graphics and videos. Other clubs: switch it off (the Studio has no setting for an own logo). Publishing videos or images with the IBKW logo needs the club's permission (see [NOTICE](../NOTICE.md)) |
+| Logo | `output.logo` | Show the team logo on graphics and videos. Upload your logo in Team settings before creating the game. Publishing videos or images with the IBKW logo needs the club's permission (see [NOTICE](../NOTICE.md)) |
 
 ## Game folder
 

@@ -1,6 +1,8 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Clips</title>
 <link rel="stylesheet" href="/assets/tool.css">
 <script src="/assets/ytvideo.js"></script>
+<link rel="stylesheet" href="/assets/team-theme.css">
+<script src="/assets/team-theme.js" data-tool></script>
 <style>
 #wrap{display:grid;grid-template-columns:1fr 430px}
 #main{display:flex;flex-direction:column;min-width:0;padding:10px 12px;gap:8px;overflow:auto}
@@ -562,11 +564,11 @@ function drawTl() {
   const W = wrap.clientWidth, H = tl._h || 120, dpr = devicePixelRatio || 1;
   tl.style.width = W + "px"; tl.style.marginTop = "-1px"; tl.width = Math.round(W * dpr); tl.height = Math.round(H * dpr);
   const x = tl.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  x.fillStyle = "#221830"; x.fillRect(0, 0, W, H);
+  x.fillStyle = (document.documentElement.style.getPropertyValue("--panel") || "#221830"); x.fillRect(0, 0, W, H);
   const a = v0(), b = Tp(W), span = b - a, step = span > 1200 ? 300 : span > 400 ? 60 : span > 120 ? 30 : span > 40 ? 10 : span > 15 ? 5 : 1;
   x.fillStyle = "#a99fb8"; x.font = "11px 'League Spartan'"; x.textAlign = "center";
   for (let t = Math.ceil(a / step) * step; t <= b; t += step) { const px = Xp(t); if (px < LBL) continue; x.fillRect(px, 15, 1, 6); x.fillText(hms(t, 0), px, 11); }
-  ROWS.forEach((r, i) => { x.fillStyle = r.k === "ov" && sel?.k === "ov" && sel.i === r.i ? "#3a2a55" : "#2c2040"; x.fillRect(LBL, rowY(i), W - LBL, r.h); });
+  ROWS.forEach((r, i) => { x.fillStyle = r.k === "ov" && sel?.k === "ov" && sel.i === r.i ? (document.documentElement.style.getPropertyValue("--hl") || "#3a2a55") : (document.documentElement.style.getPropertyValue("--panel2") || "#2c2040"); x.fillRect(LBL, rowY(i), W - LBL, r.h); });
   if (M.kind === "yt" && M.cut) { x.fillStyle = "rgba(0,0,0,.45)"; let prev = 0;
     for (const [, s, d] of [...M.cut.s].sort((p, q) => p[1] - q[1])) { if (s > prev) x.fillRect(Math.max(LBL, Xp(prev)), RULER, Math.max(0, Xp(s) - Math.max(LBL, Xp(prev))), H - RULER); prev = s + d; }
     if (DUR() > prev) x.fillRect(Math.max(LBL, Xp(prev)), RULER, W, H - RULER); }

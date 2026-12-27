@@ -1,0 +1,12 @@
+[data-themed] :is(#top, .tbar, .thumbs span:not(.q), .btn.primary, .btn:not(.ghost):hover, header .tab.on),
+[data-themed] .tbar :is(.back, .sub),
+[data-themed] .tbar .seg button.on {
+  --text: var(--on-primary);
+  --muted: var(--on-primary);
+  color: var(--on-primary);
+}
+[data-themed] :is(#gamebtn, #job, #top nav a.on, .tbar .back) { background:var(--hover); }
+[data-themed] :is(#gamebtn:hover, #top nav a:hover, .tbar .back:hover) { box-shadow:inset 0 0 0 1px currentColor; background:var(--hover); }
+[data-themed] .thumbs div { background:linear-gradient(160deg,var(--hl2),var(--panel)); }
+[data-themed] .log { color:var(--text); }
+[data-themed] .btn.primary { border-color:var(--line); }

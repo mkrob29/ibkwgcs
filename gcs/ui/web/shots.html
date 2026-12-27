@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Shot tagging</title>
+<link rel="stylesheet" href="/assets/team-theme.css">
+<script src="/assets/team-theme.js" data-tool></script>
 <style>
 @font-face { font-family: "League Spartan"; src: url(assets/LeagueSpartan-SemiBold.ttf); font-weight: 600; }
 @font-face { font-family: "League Spartan"; src: url(assets/LeagueSpartan-Bold.ttf); font-weight: 700; }
@@ -198,7 +200,7 @@ function marker(ctx, p, X, Y, sc, hi) {
     const fs = Math.max(11, 15 * sc);
     ctx.font = `700 ${fs}px "League Spartan"`; ctx.textAlign = "center";
     ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.strokeText(p[1], x, yh - 4);
-    ctx.fillStyle = hi ? "#e0a040" : "#4a1d71"; ctx.fillText(p[1], x, yh - 4);
+    ctx.fillStyle = hi ? "#e0a040" : (document.documentElement.style.getPropertyValue("--purple") || "#4a1d71"); ctx.fillText(p[1], x, yh - 4);
   } else {
     ctx.beginPath(); ctx.arc(x, yh - 6, Math.max(3, 4 * sc), 0, 7);
     ctx.fillStyle = hi ? "#e0a040" : "#bbb"; ctx.fill();
@@ -298,7 +300,7 @@ function drawTimeline(f) {
     tx.fillStyle = "#5c4d70"; for (const [a, b] of p.running) tx.fillRect(X(a), H * 0.25, Math.max(1, X(b) - X(a)), H * 0.5);
   }
   for (const s of G.shots) {
-    tx.fillStyle = s.outcome === "goal" ? "#e0a040" : (s.team === "own" ? "#a77fd8" : "#bbb");
+    tx.fillStyle = s.outcome === "goal" ? "#e0a040" : (s.team === "own" ? (document.documentElement.style.getPropertyValue("--us2") || "#a77fd8") : "#bbb");
     tx.fillRect(X(s.frame) - 1, s.team === "own" ? 0 : H * 0.6, 3, H * 0.4);
   }
   tx.fillStyle = "#fff"; tx.fillRect(X(f) - 1, 0, 2, H);

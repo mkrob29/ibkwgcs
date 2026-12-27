@@ -271,6 +271,19 @@ def output_style(g, team=TEAM, config=None):
     ours = short == TEAM_DEFAULTS["short"] and name == TEAM_DEFAULTS["name"]     # 0.7.0: the IBKW logo only for IBKW
     if g["output"].get("logo", True) and team.get("logo") and ours:
         logo = Path(__file__).resolve().parents[1] / "assets" / team["logo"]
+    brand = g.get("branding")
+    if brand:
+        if g["output"].get("palette") == "team":
+            for k in ("text_color", "light"):
+                if HEX.fullmatch(str(brand.get(k))):
+                    pal = {**pal, k: brand[k]}
+        token = brand.get("logo")
+        if token != "builtin":
+            logo = None
+            if config and g["output"].get("logo") and re.fullmatch("[a-f0-9]{32}", str(token)):
+                path = config.dir / "team-logos" / (token + ".png")
+                if path.is_file():
+                    logo = path
     return {**pal, "logo": logo, "name": name, "short": short}
 
 

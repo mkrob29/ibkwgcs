@@ -1,0 +1,18 @@
+#teams { max-width: 920px; margin: 6vh auto; }
+#teams h1 { font-size: 36px; }
+#teams .team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px; margin-top:24px }
+#teams .team-card { padding:0; margin:0; overflow:hidden; display:flex; flex-direction:column }
+#teams .identity { display:flex; gap:16px; padding:24px; align-items:center; min-height:128px; overflow-wrap:anywhere; font-size:22px; font-weight:700 }
+#teams .identity small { display:block; font-size:15px; margin-top:5px }
+#teams .identity img,#teams .badge { width:68px; height:68px; object-fit:contain; border-radius:12px; padding:6px; flex:none }
+#teams .badge { display:grid; place-items:center; font:bold 16px system-ui }
+#teams .details { padding:20px; margin-top:auto }
+#teams .actions { margin-top:20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+#teams .actions .primary { margin-left:auto }
+#teams .identity + .form { margin-top:20px }
+#teams [hidden] { display:none }
+#teams input[type=color] { width:100% }
+#teams .editor { max-width:740px; margin:auto }
+#teams .preview { border-radius:10px; margin:18px 0 }
+#brand a { color:var(--text); text-decoration:none; display:flex; align-items:center; gap:8px }
+#brand img { object-fit:contain }

@@ -25,7 +25,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 0 12px; height: 32px; color: var(--text); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .btn:hover { background: var(--purple-l); }
 .btn.primary { background: var(--purple-l); border-color: var(--purple-l); font-weight: 600; }
-.btn.primary:hover { background: #8d58bd; }
+.btn.primary:hover { background: var(--hover, #8d58bd); }
 .btn.ghost { background: transparent; }
 .btn.ghost:hover { background: var(--hl2); }
 .btn.danger { background: transparent; border-color: rgba(255,122,107,.55); color: var(--bad); }

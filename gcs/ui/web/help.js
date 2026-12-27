@@ -6,8 +6,8 @@ const HELP = [
 <ol>
 <li><b>This computer</b> (Tools › Data › This computer): install the <b>processing module</b>. It is needed for detection, identification and the ball (the overnight steps).</li>
 <li>Same page, <b>Networks</b>: the player detector downloads itself on first use. Choose the identification network file for our team (or train one, see <a href="#help/ids">Player IDs</a>) and the ball detector file.</li>
-<li>Same page, <b>Our team on this computer</b>: name and abbreviation as they should appear in every output.</li>
-<li>Same page, <b>Videos and caches</b>: where the merged videos and caches go (an external drive is fine).</li>
+<li>Open <b>Teams</b> and choose <b>Settings</b> to edit team defaults for new games.</li>
+<li>This computer, <b>Videos and caches</b>: where the merged videos and caches go (an external drive is fine).</li>
 </ol>`],
 ["requirements", "pc-display", "System requirements", `
 <p><b>No Python or other installs needed.</b> The Studio brings its own Python, ffmpeg and everything else it uses.</p>

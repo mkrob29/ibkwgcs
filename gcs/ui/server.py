@@ -12,7 +12,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..core import packages
+from ..core import packages, teams
 from ..core.catalog import EXPORT_BY_ID, TOOL_BY_ID
 from ..core.config import Config
 from ..core.layout import FILES, Game, create_game, is_dir
@@ -136,7 +136,11 @@ def api_settings(b):
 
 
 def api_new(b):
-    g = create_game(b["folder"], b.get("settings") or {}, CFG)
+    key = b.get("team", teams.DEFAULT)
+    teams.check_folder(CFG, b["folder"], key)
+    st = teams.defaults(CFG, key) if "team" in b else {}
+    g = create_game(b["folder"], {**st, **(b.get("settings") or {})}, CFG)
+    teams.assign(CFG, g.dir, key)
     return {"game": g.id}
 
 
@@ -144,7 +148,10 @@ def api_add(b):
     folder = Path(b["folder"]).expanduser()
     if not (folder / "game.json").exists():
         raise ApiError("not a game folder (no game.json)")
+    key = b.get("team", teams.DEFAULT)
+    teams.check_folder(CFG, folder, key)
     CFG.add_game(folder)
+    teams.assign(CFG, folder, key)
     return {"game": Game(folder, CFG).id}
 
 
@@ -185,7 +192,11 @@ def api_folder_import(b):
 
 
 def api_folder_open(b):
+    key = b.get("team", teams.DEFAULT)
+    teams.check_folder(CFG, b["folder"], key)
     g = packages.open_new(b["source"], b["folder"], CFG) if hasattr(packages, "open_new") else None
+    if g:
+        teams.assign(CFG, g.dir, key)
     return {"game": g.id if g else None}
 
 
@@ -194,7 +205,7 @@ def api_put_file(b):
     return {"path": str(altcam.put(find(b["game"]), b["key"], b["path"]))}
 
 
-POST = {"clipfile_save": api_clipfile_save, "render_check": api_render_check, "render_files": api_render_files,
+POST = {"team": lambda b: teams.save(CFG, b), "clipfile_save": api_clipfile_save, "render_check": api_render_check, "render_files": api_render_files,
         "put_file": api_put_file, "run": api_run, "export": api_export, "settings": api_settings, "new": api_new, "add": api_add,
         "remove": api_remove, "link": api_link, "machine": api_machine, "folder_export": api_folder_export,
         "folder_import": api_folder_import, "folder_open": api_folder_open,
@@ -389,6 +400,12 @@ class Handler(BaseHTTPRequestHandler):
                 if WEB not in p.parents:
                     raise ApiError("not found", 404)
                 return self._file(p)
+            if u.path == "/api/teams":
+                return self._send(200, list(teams.listing(CFG)))
+            if u.path == "/api/logo" and re.fullmatch("[a-f0-9]{32}", q.get("id", "")):
+                return self._file(CFG.dir / "team-logos" / (q["id"] + ".png"))
+            if u.path == "/api/state" and "team" in q:
+                return self._send(200, state.build(teams.workspace(CFG, q["team"])))
             if u.path == "/api/state":
                 return self._send(200, state.build(CFG, light=q.get("light") == "1"))
             if u.path == "/api/job":

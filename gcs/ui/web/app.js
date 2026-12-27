@@ -13,7 +13,7 @@ const FILE = { original: "Camera original", video: "Game video", view: "Viewing 
 const FORMATS = [["16:9", "16:9"], ["9:16", "9:16"], ["1:1", "1:1"], ["4:5", "4:5"]];   // 0.5.0: every clip in every format
 const exp = `<span class="tag x">experimental</span>`;
 
-let cur = localStorage.getItem("gcs.game");
+let cur = localStorage.getItem("gcs.game." + activeTeam);
 const game = () => G.games.find(g => g.id === cur) || G.games[0];
 const ui = { lensQ: "", nper: null, opts: {} };
 
@@ -30,11 +30,11 @@ async function api(path, body) {
 }
 const call = async (path, body, ok) => { try { const d = await api(path, body); if (ok) toast(ok); return d; } catch (e) { toast(e.message, true); return null; } };
 async function load() {
-  G = await api("state"); if (!G.games.find(g => g.id === cur)) cur = G.games[0]?.id; render();
-  try { sessionStorage.setItem("gcs.state", JSON.stringify(G)); } catch (e) { /* full: no instant start next time */ }
+  G = await api("state?team=" + activeTeam); if (!G.games.find(g => g.id === cur)) cur = G.games[0]?.id; render();
+  try { sessionStorage.setItem("gcs.state." + activeTeam, JSON.stringify(G)); } catch (e) { /* full: no instant start next time */ }
 }
 function loadCached() {           // back from a tool page: show the last state at once, load() refreshes it
-  try { const c = JSON.parse(sessionStorage.getItem("gcs.state") || "null"); if (!c?.games) return;
+  try { const c = JSON.parse(sessionStorage.getItem("gcs.state." + activeTeam) || "null"); if (!c?.games) return;
     G = c; if (!G.games.find(g => g.id === cur)) cur = G.games[0]?.id; render(); } catch (e) { G = null; }
 }
 async function pick(kind, title, def) { const d = await call("pick", { kind, title, default: def || "" }); return d?.path || (kind === "files" ? [] : ""); }
@@ -114,12 +114,12 @@ function topbar(route) {
 $("gamebtn").onclick = () => { const m = $("menu"), r = $("gamebtn").getBoundingClientRect(); m.style.left = r.left + "px"; m.classList.toggle("on"); };
 $("menu").onclick = async e => {
   const a = e.target.closest("[data-g]");
-  if (a) { e.preventDefault(); cur = a.dataset.g; localStorage.setItem("gcs.game", cur); ui.nper = null; $("menu").classList.remove("on"); render(); return; }
+  if (a) { e.preventDefault(); cur = a.dataset.g; localStorage.setItem("gcs.game." + activeTeam, cur); ui.nper = null; $("menu").classList.remove("on"); render(); return; }
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (!act) return;
   e.preventDefault(); $("menu").classList.remove("on");
-  if (act === "add") { const f = await pick("folder", "Choose a game folder"); if (f) { const d = await call("add", { folder: f }, "Game added"); if (d) { cur = d.game; await load(); } } }
-  if (act === "openzip") { const z = await pick("file", "Choose an exported game (.zip)"); if (!z) return; const f = await pick("folder", "Where should the game folder go?"); if (f) { const d = await call("folder_open", { source: z, folder: f }, "Game opened"); if (d) { cur = d.game; await load(); } } }
+  if (act === "add") { const f = await pick("folder", "Choose a game folder"); if (f) { const d = await call("add", { team: activeTeam, folder: f }, "Game added"); if (d) { cur = d.game; await load(); } } }
+  if (act === "openzip") { const z = await pick("file", "Choose an exported game (.zip)"); if (!z) return; const f = await pick("folder", "Where should the game folder go?"); if (f) { const d = await call("folder_open", { team: activeTeam, source: z, folder: f }, "Game opened"); if (d) { cur = d.game; await load(); } } }
 };
 
 // ------------------------------------------------------------ tools
@@ -203,7 +203,7 @@ function toolPane(t, g) {
       const S = G.system || {};
       return `<div class="pane">${head()}
         <div class="kv">${Object.entries(S).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</span>`).join("")}</div>
-        <h2>Our team on this computer</h2><div class="form"><label class="f">Name<input type="text" data-machine="us.name" value="${esc(G.us.name || "")}" placeholder="${esc(G.team.name)}"></label><label class="f">Abbreviation<input type="text" data-machine="us.short" value="${esc(G.us.short || "")}" placeholder="${esc(G.team.short)}"></label></div>
+        <h2>Team</h2><a class="btn" href="/?edit=${activeTeam}">Team settings</a>
         <h2>Processing module</h2><div class="row">${stIcon(S.compute_module ? "done" : "waiting")}<span>${S.compute_module ? `Installed${S.device ? " · " + esc(S.device) : ""}` : "Not installed: needed for detection, tracking material, identification and the ball (overnight steps)"}</span><span class="spacer"></span>${G.can_install ? `<button class="btn sm" data-act="installcompute">${bi("download")}${S.compute_module ? "Update" : "Install"}</button>` : ""}</div>
         <h2>Networks</h2><div class="items">${[["detector", "Player detector (YOLO)", "downloaded on first use"], ["ids", "Identification network (our team)", "train it below, or choose a file"], ["ball", "Ball detector", "the default one is downloaded on first use; improve it below"]].map(([k, l, miss]) => { const m = (G.models || {})[k] || {}; return `<div class="item">${stIcon(m.exists ? "done" : "waiting")}<div>${esc(l)}<div class="m">${esc(m.path || "")}${m.exists ? "" : " · " + miss}</div></div><span class="row" style="gap:6px">${m.custom ? `<button class="btn sm ghost" data-model="${k}" data-reset="1">Default</button>` : ""}<button class="btn sm ghost" data-model="${k}">Choose…</button></span></div>`; }).join("")}</div>
         <h2>Train the identification network</h2><p class="muted small">From the ticked games: their checked player IDs, or, in games not checked yet, the clear number readings. Learns every number in their lineups (new players and new numbers included). Starts from the current network, or from a general person network (OSNet) when there is none yet; about 35 minutes on an Apple Silicon Mac. Then run the identification of the games again.</p>
@@ -387,8 +387,8 @@ function lensPicker(sel) {
   for (const b of [...new Set(G.lenses.filter(p => p.source === "shipped").map(p => p.brand))]) { const ps = G.lenses.filter(p => p.source === "shipped" && p.brand === b && hit(p)).slice(0, 300); if (ps.length) html += `<optgroup label="${esc(b)}">${ps.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</optgroup>`; }
   return html;
 }
-const miniRink = side => `<svg viewBox="0 0 88 46" width="88" height="46"><rect x="2" y="2" width="84" height="42" rx="8" fill="none" stroke="#5b4a73" stroke-width="2"/><line x1="44" y1="2" x2="44" y2="44" stroke="#5b4a73"/>
-  <rect x="${side === "left" ? 6 : 74}" y="17" width="8" height="12" rx="2" fill="#7a46a8"/><rect x="${side === "left" ? 74 : 6}" y="17" width="8" height="12" rx="2" fill="none" stroke="#a99fb8"/></svg>`;
+const miniRink = side => `<svg viewBox="0 0 88 46" width="88" height="46"><rect x="2" y="2" width="84" height="42" rx="8" fill="none" stroke="var(--waiting, #5b4a73)" stroke-width="2"/><line x1="44" y1="2" x2="44" y2="44" stroke="var(--waiting, #5b4a73)"/>
+  <rect x="${side === "left" ? 6 : 74}" y="17" width="8" height="12" rx="2" fill="var(--purple-l)"/><rect x="${side === "left" ? 74 : 6}" y="17" width="8" height="12" rx="2" fill="none" stroke="var(--muted)"/></svg>`;
 const SECTIONS = [["game", "calendar-event", "Game"], ["teams", "people", "Teams"], ["rink", "bounding-box", "Rink and play"], ["periods", "clock-history", "Periods"], ["camera", "camera", "Camera"], ["files", "hdd", "Videos on this computer"], ["altcam", "camera2", "Extra cameras"], ["look", "palette", "Export look and color"], ["folder", "folder2", "Game folder"]];
 function settingsPage(sec) {
   const g = game();
@@ -1010,7 +1010,7 @@ document.addEventListener("click", async e => {
     if ($("ng-folder").value === $("ng-folder").dataset.auto && (!$("ng-date").value || !$("ng-short").value)) { toast("enter the date and the abbreviation first (they name the game folder)", true); return; }
     const folder = $("ng-folder").value.trim(); if (!folder) { toast("choose the game folder", true); return; }
     const st = { date: $("ng-date").value || null, flash_game_id: +$("ng-flash").value || null, camera: $("ng-cam").value, opponent: { name: $("ng-opp").value, short: $("ng-short").value || "OPP", color: $("ng-color").value } };
-    const d = await call("new", { folder, settings: st }, "Game created"); if (d) { cur = d.game; localStorage.setItem("gcs.game", cur); await load(); location.hash = "#tools/prepare_video"; }
+    const d = await call("new", { team: activeTeam, folder, settings: st }, "Game created"); if (d) { cur = d.game; localStorage.setItem("gcs.game." + activeTeam, cur); await load(); location.hash = "#tools/prepare_video"; }
   }
   if (a === "tool-save") { const tl2 = TOOLS[e.target.closest("[data-tool]").dataset.tool]; try { await tl2.save(g); toast("Saved"); T.key = null; await load(); } catch (err) { toast(err.message, true); } }
   if (a === "tool-reload") { T.key = null; render(); }
@@ -1085,7 +1085,6 @@ addEventListener("hashchange", () => { if (!location.hash.startsWith("#open/")) 
 addEventListener("hashchange", render);
 loadCached();
 load().catch(e => { $("main").innerHTML = `<div class="pane err">The Studio's server does not answer: ${esc(e.message)}</div>`; });
-}
 
 // #2: the new game's folder name follows date + abbreviation until the person edits it
 function ngName() {
@@ -1099,3 +1098,4 @@ document.addEventListener("input", e => {
   if (id === "ng-folder") e.target.dataset.edited = e.target.value !== e.target.dataset.auto ? "1" : "";
 });
 document.addEventListener("change", e => { const id = e.target && e.target.id; if (id === "ng-date" || id === "ng-short") ngName(); });
+}

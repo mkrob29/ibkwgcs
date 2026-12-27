@@ -11,15 +11,17 @@ Mac, Windows and Linux. Its own app window; everything also works from the comma
 
 The Studio is built by and for IBK Währing (Vienna), and every club may use it as it is:
 
-- your team's name, abbreviation and color (*This computer → Our team*, per game in *Game
-  settings → Teams*); the neutral gray export look and the logo switch for videos and graphics
-  without the IBKW logo;
+- Open **My teams → Create team** to choose a sport, name, abbreviation, playing format,
+  field dimensions, logo and colors. Use **Settings** on a team card to edit its defaults.
+  **Open team** takes you to its games. Select **Teams** to switch.
 - large field (40 × 20 m), small field (24 × 14 m) or your own rink size;
 - 5 field players + goalie, 4 on 4 without goalies, 3 + goalie;
 - the main camera beside the rink or behind a goal;
 - the match record from [Floorballflash](https://floorballflash.at) or entered by hand.
 
-There is no setting for your own logo: change the software for that (AGPL-3.0, see below).
+Existing games stay in the original workspace. New floorball games copy the team defaults.
+You can override the format in Game settings. Soccer supports profile setup only for now.
+Uploaded logos are stored locally on this computer. The font selector changes the team card.
 
 ## Install
 
@@ -42,6 +44,16 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 for the app window and the command line.
 
 ## Development
+
+On Linux or macOS, run `./launch.sh` from your checkout to open Studio. The first run
+creates `.venv` if needed and installs core dependencies. Use Python 3.11 or 3.12.
+
+- `./launch.sh browser` opens the web UI. Add `--no-browser` for server only.
+- `./launch.sh compute` installs the optional processing packages including EasyOCR.
+- `./launch.sh test` runs the unit tests.
+- `./launch.sh cli games` lists games. Use `./launch.sh help` for all modes.
+
+Manual setup from scratch follows.
 
 ```bash
 git clone https://github.com/maxmheinze/ibkwgcs.git && cd ibkwgcs

@@ -17,6 +17,7 @@ Stored in the usual place per system:
   Linux    $XDG_CONFIG_HOME (~/.config)/ibkw-game-center-studio/config.json
 GCS_CONFIG_DIR overrides it (tests, portable installs).
 """
+import copy
 import json
 import os
 import sys
@@ -49,7 +50,7 @@ class Config:
     def __init__(self, folder=None):
         self.dir = Path(folder).expanduser() if folder else config_dir()
         self.file = self.dir / "config.json"
-        self.data = dict(DEFAULTS)
+        self.data = copy.deepcopy(DEFAULTS)
         if self.file.exists():
             try:
                 self.data.update(json.loads(self.file.read_text(encoding="utf-8")))

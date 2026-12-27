@@ -19,12 +19,11 @@ of the detection time for a one-hour 4K game.
 gcs doctor
 ```
 
-## Our team on this computer
+## Team settings
 
-Name and abbreviation of our team for new games (default IBK Währing / IBKW). A single game can
-override them, and set your team color, in [Game settings → Teams](settings.md#teams). The
-[match record](tools/match-record.md) finds your side on Floorballflash by this name; when you
-choose a side there by hand, that team's Floorballflash name is remembered here for the next games.
+Select **Teams** in the top bar and **Settings** on a team card. Name, abbreviation,
+colors, logo and playing format apply to new games. Edit individual matches in
+[Game settings](settings.md). Processing networks are still shared on this computer.
 
 ## Processing module
 

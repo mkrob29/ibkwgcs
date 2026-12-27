@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IBKW Game Center Studio</title>
 <link rel="stylesheet" href="assets/bi/bootstrap-icons.min.css">
+<link rel="stylesheet" href="teams.css">
+<link rel="stylesheet" href="/assets/team-theme.css">
+<script src="/assets/team-theme.js"></script>
 <style>
 @font-face { font-family: "League Spartan"; src: url("assets/LeagueSpartan-Regular.ttf"); font-weight: 400; }
 @font-face { font-family: "League Spartan"; src: url("assets/LeagueSpartan-SemiBold.ttf"); font-weight: 600; }
@@ -70,7 +73,7 @@ h2:first-child { margin-top: 0; }
 /* status icons */
 .s { font-size: 15px; }
 .s.done { color: var(--ok); } .s.stale { color: var(--warn); } .s.ready { color: var(--own); }
-.s.manual { color: var(--goal); } .s.waiting, .s.off { color: #5b4a73; }
+.s.manual { color: var(--goal); } .s.waiting, .s.off { color: var(--waiting, #5b4a73); }
 
 /* rows of steps / files */
 .items { display: flex; flex-direction: column; }
@@ -82,7 +85,7 @@ h2:first-child { margin-top: 0; }
 .btn { display: inline-flex; align-items: center; gap: 7px; background: var(--hl); border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; height: 38px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .btn:hover { background: var(--purple-l); }
 .btn.primary { background: var(--purple-l); border-color: var(--purple-l); font-weight: 600; }
-.btn.primary:hover { background: #8d58bd; }
+.btn.primary:hover { background: var(--hover, #8d58bd); }
 .btn.ghost { background: transparent; }
 .btn.ghost:hover { background: var(--hl2); }
 .btn.sm { height: 30px; padding: 0 10px; font-size: 14px; }
@@ -130,7 +133,7 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 
 /* check tool mock-ups */
 .tool { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; }
-.stagebox { background: #0b0710; border-radius: 10px; aspect-ratio: 16 / 9; overflow: hidden; }
+.stagebox { background: var(--stage, #0b0710); border-radius: 10px; aspect-ratio: 16 / 9; overflow: hidden; }
 .side { background: var(--panel); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .keys { font-size: 13px; color: var(--muted); display: grid; grid-template-columns: max-content 1fr; justify-items: start; gap: 3px 10px; }
 .keys kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font: inherit; color: var(--text); }
@@ -144,10 +147,10 @@ th { color: var(--muted); font-weight: 600; font-size: 13px; }
 #toast.on { opacity: 1; }
 
 /* live parts */
-.log { background: #0b0710; border-radius: 8px; padding: 10px 12px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: #cfc6dc; max-height: 360px; overflow: auto; white-space: pre-wrap; }
+.log { background: var(--stage, #0b0710); border-radius: 8px; padding: 10px 12px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: #cfc6dc; max-height: 360px; overflow: auto; white-space: pre-wrap; }
 .err { color: var(--bad); }
 .vid { width: 100%; background: #000; border-radius: 10px; display: block; }
-.stage { position: relative; background: #0b0710; border-radius: 10px; overflow: hidden; user-select: none; }
+.stage { position: relative; background: var(--stage, #0b0710); border-radius: 10px; overflow: hidden; user-select: none; }
 .stage img, .stage video { width: 100%; display: block; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scrub { width: 100%; }
@@ -189,6 +192,6 @@ table a { color: var(--text); }
 <div id="toast" role="status"></div>
 
 <script src="help.js"></script>
-<script src="app.js"></script>
+<script src="teams.js"></script>
 </body>
 </html>

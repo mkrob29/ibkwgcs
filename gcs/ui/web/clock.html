@@ -1,5 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Clock editor</title>
 <link rel="stylesheet" href="/assets/tool.css">
+<link rel="stylesheet" href="/assets/team-theme.css">
+<script src="/assets/team-theme.js" data-tool></script>
 <style>
 #wrap{display:grid;grid-template-columns:1fr 440px}
 #left{display:flex;flex-direction:column;min-width:0;padding:10px 12px}
@@ -80,7 +82,7 @@ function drawBoards(){
 }
 function drawTL(){
   const cv=$("tl"),W=cv.width=cv.clientWidth*2,H=cv.height=108,x=cv.getContext("2d"),N=v.duration*FPS||1;
-  const X=f=>f/N*W;x.fillStyle="#221830";x.fillRect(0,0,W,H);
+  const X=f=>f/N*W;x.fillStyle=(document.documentElement.style.getPropertyValue("--panel") || "#221830");x.fillRect(0,0,W,H);
   P.forEach(p=>{x.fillStyle="#5a2a2a";x.fillRect(X(p.start_frame),20,X(p.end_frame)-X(p.start_frame),60);
     const c=compute(p);x.fillStyle="#2f7a45";c.run.forEach(([a,b])=>x.fillRect(X(a),20,Math.max(1,X(b)-X(a)),60));
     p.events.forEach(e=>{if(e.type&&e.type.includes("goal")){x.fillStyle="#f2c14e";x.fillRect(X(e.f)-2,0,4,20)}});});
