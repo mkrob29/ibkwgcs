@@ -20,7 +20,7 @@ The Studio is built by and for IBK Währing (Vienna), and every club may use it 
 - the match record from [Floorballflash](https://floorballflash.at) or entered by hand.
 
 Existing games stay in the original workspace. New floorball games copy the team defaults.
-You can override the format in Game settings. Soccer supports profile setup only for now.
+You can override the format in Game settings. Soccer profiles support 5+1 or 6+1 on a half field, each with one goalkeeper. Soccer processing is not yet available.
 Uploaded logos are stored locally on this computer. The font selector changes the team card.
 
 ## Install

@@ -16,7 +16,12 @@ def profiles(cfg):
     logo = "builtin" if team["short"] == "IBKW" and team["name"] == "IBK Währing" else ""
     first = dict(team, id=DEFAULT, sport="floorball", mode="5+1", rink={"preset": "large"},
                  logo=logo, font="League Spartan")
-    return {DEFAULT: first, **cfg.data.get("teams", {})}
+    teams = {DEFAULT: first, **cfg.data.get("teams", {})}
+    # The original six-a-side preset counted the goalkeeper.
+    for key, profile in teams.items():
+        if profile["sport"] == "soccer" and profile["mode"] == "6v6":
+            teams[key] = dict(profile, mode="5+1")
+    return teams
 
 
 def owner(cfg, folder):
@@ -59,8 +64,8 @@ def save(cfg, data):
             raise ValueError("Invalid floorball format")
         limits = (50, 30)
     else:
-        if mode != "6v6" or rink["preset"] != "custom":
-            raise ValueError("Choose six-a-side soccer")
+        if mode not in ("5+1", "6+1") or rink["preset"] != "custom":
+            raise ValueError("Choose 5+1 or 6+1 soccer on a custom half field")
         limits = (120, 90)
     field = {"preset": rink["preset"]}
     if field["preset"] == "custom":

@@ -7,7 +7,8 @@ const activeTeam = params.get("team") || (location.hash && sessionStorage.getIte
   const logoURL = token => token === "builtin" ? "assets/logo.png" : "/api/logo?id=" + token;
   const title = p => p.sport === "soccer" ? "Soccer" : "Floorball";
   const size = r => r.preset === "large" ? "40 × 20" : r.preset === "small" ? "24 × 14" : r.length + " × " + r.width;
-  const modes = {"5+1":"5 + goalkeeper", "4v4":"4v4 · no goalkeepers", "3+1":"3 + goalkeeper", "6v6":"6v6 · half field"};
+  const modes = {"5+1":"5 + goalkeeper", "4v4":"4v4 · no goalkeepers", "3+1":"3 + goalkeeper"};
+  const soccerModes = {"5+1":"5+1 · 5 outfield + goalkeeper", "6+1":"6+1 · 6 outfield + goalkeeper"};
   const identity = p => `<div class="identity" style="background:${p.color};color:${p.text_color};font-family:${p.font}">
     ${p.logo ? `<img alt="" style="background:${p.light}" src="${p.logo.startsWith("data:") ? p.logo : logoURL(p.logo)}">` :
     `<div class="badge" style="background:${p.light};color:${p.color}">${esc(p.short)}</div>`}
@@ -36,7 +37,7 @@ const activeTeam = params.get("team") || (location.hash && sessionStorage.getIte
     if (!editing && !params.has("new")) {
       root.innerHTML = `<div class="row"><h1>My teams</h1><span class="spacer"></span><a class="btn primary" href="/?new"><i class="bi bi-plus-lg"></i> Create team</a></div>
         <div class="team-grid">${teams.map(p => `<article class="pane team-card">${identity(p)}
-        <div class="details">${modes[p.mode]} · ${size(p.rink)} m
+        <div class="details">${(p.sport === "soccer" ? soccerModes : modes)[p.mode]} · ${size(p.rink)} m
         <div class="muted">${p.sport === "soccer" ? "Profile only · processing coming later" : p.count + (p.count === 1 ? " game" : " games")}</div>
         <div class="actions"><a class="btn" href="/?edit=${p.id}"><i class="bi bi-gear"></i> Settings</a>
         ${p.sport === "floorball" ? `<a class="btn primary" href="/?team=${p.id}">Open team →</a>` : ""}</div></div></article>`).join("")}</div>`;
@@ -74,7 +75,8 @@ const activeTeam = params.get("team") || (location.hash && sessionStorage.getIte
     function format() {
       const soccer = f.sport.value === "soccer";
       const initial = f.sport.value === p.sport;
-      f.mode.innerHTML = (soccer ? ["6v6"] : ["5+1","4v4","3+1"]).map(k => `<option value="${k}">${modes[k]}</option>`).join("");
+      f.mode.innerHTML = Object.entries(soccer ? soccerModes : modes)
+        .map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
       if (initial) f.mode.value = p.mode;
       f.preset.disabled = soccer;
       f.preset.value = initial ? p.rink.preset : soccer ? "custom" : "large";

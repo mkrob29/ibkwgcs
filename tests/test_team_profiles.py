@@ -55,9 +55,23 @@ class TeamProfiles(unittest.TestCase):
             self.assertEqual(style[k], p[k])
 
     def test_soccer_setup_only(self):
-        p = teams.save(self.cfg, dict(self.profile, sport="soccer", mode="6v6",
-                                      rink=dict(preset="custom", length=54, width=36)))
-        self.assertEqual(teams.profiles(Config(self.root))[p["id"]], p)
+        soccer = dict(self.profile, sport="soccer", rink=dict(preset="custom", length=54, width=36))
+        for mode in ("5+1", "6+1"):
+            p = teams.save(self.cfg, dict(soccer, mode=mode))
+            self.assertEqual(teams.profiles(Config(self.root))[p["id"]], p)
+        for mode in ("6v6", "4v4", "3+1", "7+1"):
+            with self.assertRaises(ValueError):
+                teams.save(self.cfg, dict(soccer, mode=mode))
         with self.assertRaises(ValueError):
             server.api_new(dict(team=p["id"], folder=str(self.root / "invalid")))
         self.assertFalse((self.root / "invalid").exists())
+
+    def test_legacy_soccer_profile(self):
+        old = dict(self.profile, id="legacy", sport="soccer", mode="6v6",
+                   rink=dict(preset="custom", length=54, width=36))
+        self.cfg.data["teams"] = {"legacy": old}
+        self.cfg.save()
+        profile = teams.profiles(Config(self.root))["legacy"]
+        self.assertEqual(profile, dict(old, mode="5+1"))
+        teams.save(self.cfg, dict(profile, mode="6+1"))
+        self.assertEqual(teams.profiles(Config(self.root))["legacy"]["mode"], "6+1")
