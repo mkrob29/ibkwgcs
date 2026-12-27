@@ -32,7 +32,8 @@ class GameState:
         self.flash = fl
         self.shown = [(g["team"], self.clock.goal_frame(g) + goal_delay * self.fps) for g in self.goals]
         self.pps = self._powerplays(fl.get("penalties") or [])
-        roster = {str(p.get("num")): p.get("name") for p in fl.get("roster", []) if p.get("num") is not None}
+        from ..data.lineup import player_names
+        roster = player_names(game, fl)
         self.roster = {k: v or "" for k, v in roster.items()}      # number -> name (lower thirds)
         fg = [g for g in fl.get("goals", [])]
         self.scorer = {}

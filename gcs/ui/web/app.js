@@ -546,17 +546,53 @@ const TOOLS = {
   },
   lineup: {
     title: "Lineup", back: "#tools/lineup",
-    async load(g) { const d = await api(`tool/lineup?game=${g.id}`); T.roster = d.roster; T.slots = d.slots || ["G", "LW", "C", "RW", "LD", "RD"]; T.mode = d.mode; T.lines = (d.lineup?.lines || [{}, {}, {}]).map(x => ({ ...x })); },
+    async load(g) {
+      const d = await api("tool/lineup?game=" + encodeURIComponent(g.id));
+      T.squad = matchSquad(d);
+      T.roster = d.roster;
+      T.slots = d.slots;
+      T.mode = d.mode;
+      T.lines = T.squad.lines;
+    },
     view() {
       const S = T.slots, val = v => Array.isArray(v) ? v.join(" ") : (v || "");
-      return `<div class="pane"><table class="lineup"><tr><th>Line</th>${S.map(s => `<th>${s}</th>`).join("")}<th>Rotation</th><th></th></tr>
-        ${T.lines.map((ln, i) => `<tr><td>${ln.extra ? "–" : i + 1 - T.lines.slice(0, i).filter(x => x.extra).length}</td>${S.map(s => `<td><input type="text" data-ln="${i}" data-slot="${s}" value="${esc(val(ln[s]))}"></td>`).join("")}<td><input type="checkbox" data-ln="${i}" data-slot="extra" ${ln.extra ? "checked" : ""}></td><td><button class="btn sm ghost" data-t="del" data-i="${i}">${bi("trash")}</button></td></tr>`).join("")}</table>
+      return `${T.squad.view(esc)}<div class="pane"><h2>Lines</h2><p class="muted">Selected players appear above each field. Type additional numbers for guests.</p><table class="lineup"><tr><th>Line</th>${S.map(s => `<th>${s}</th>`).join("")}<th>Rotation</th><th></th></tr>
+        ${T.lines.map((ln, i) => `<tr><td>${ln.extra ? "–" : i + 1 - T.lines.slice(0, i).filter(x => x.extra).length}</td>${S.map(s => `<td><div data-occupants="${i}-${s}">${T.squad.occupants(i,s).map(p => "#" + esc(p.num)).join(" ")}</div><input type="text" data-ln="${i}" data-slot="${s}" value="${esc(val(ln[s]))}"></td>`).join("")}<td><input type="checkbox" data-ln="${i}" data-slot="extra" ${ln.extra ? "checked" : ""}></td><td><button class="btn sm ghost" data-t="del" data-i="${i}">${bi("trash")}</button></td></tr>`).join("")}</table>
         <div class="row" style="margin-top:10px"><button class="btn sm" data-t="add">${bi("plus")}Line</button><span class="muted small">Numbers; several in one slot separated by spaces. A rotation row holds players who change between lines. ${esc(T.mode || "")} (Game settings › Rink and play).</span></div></div>
-        <div class="pane"><h2>Roster</h2><div class="row">${T.roster.map(r => `<span class="tag">#${esc(r.num)} ${esc(r.name || "")}${r.type === "G" || r.type === "goalie" ? " (G)" : ""}</span>`).join("") || '<span class="muted small">fetch the game data from Floorballflash, or enter it by hand (Tools › Game data), to see the roster</span>'}</div></div>`;
+        ${T.roster.length ? `<div class="pane"><h2>Match record · reference</h2><div class="row">${T.roster.map(r => `<span class="tag">#${esc(r.num)} ${esc(r.name || "")}${r.type === "G" || r.type === "goalie" ? " (G)" : ""}</span>`).join("")} </div></div>` : ""}`;
     },
-    input(el) { const ln = T.lines[+el.dataset.ln]; const s = el.dataset.slot; if (s === "extra") { ln.extra = el.checked; if (el.checked) ln.name = "Rotation"; else delete ln.name; } else { const v = el.value.trim().split(/\s+/).filter(Boolean); if (!v.length) delete ln[s]; else ln[s] = v.length === 1 ? v[0] : v; } },
-    act(a, el) { if (a === "add") T.lines.push({}); if (a === "del") T.lines.splice(+el.dataset.i, 1); return true; },
-    save: g => api("tool/lineup", { game: g.id, lines: T.lines.filter(ln => Object.keys(ln).some(k => !["name", "extra"].includes(k))) }),
+    input(el) {
+      if (el.dataset.player != null) {
+        T.squad.change(el);
+        if (el.dataset.field !== "num") rerenderTool();
+        else for (const cell of document.querySelectorAll("[data-occupants]")) {
+          const [i,s] = cell.dataset.occupants.split("-");
+          cell.textContent = T.squad.occupants(+i,s).map(p => "#" + p.num).join(" ");
+        }
+        return;
+      }
+      if (el.dataset.ln == null) return;
+      const ln = T.lines[+el.dataset.ln], s = el.dataset.slot;
+      if (s === "extra") {
+        ln.extra = el.checked;
+        if (el.checked) ln.name = "Rotation";
+        else delete ln.name;
+        rerenderTool();
+      } else {
+        const v = el.value.trim().split(/\s+/).filter(Boolean);
+        if (!v.length) delete ln[s];
+        else ln[s] = v.length === 1 ? v[0] : v;
+      }
+    },
+    async act(a, el) {
+      try {
+        if (a === "add") T.lines.push({});
+        if (a === "del") T.squad.removeLine(+el.dataset.i);
+        if (a === "refresh") T.squad.refresh(await api("roster?team=" + activeTeam));
+        return true;
+      } catch (e) { toast(e.message, true); return false; }
+    },
+    save: g => api("tool/lineup", {game:g.id, ...T.squad.payload()}),
   },
   board: {
     title: "Scoreboard area", back: "#tools/scoreboard",
@@ -1057,7 +1093,7 @@ document.addEventListener("change", e => {
   if (el.id === "ldest") { ui.ldest[location.hash.split("/")[1]] = el.value; }
   if (el.id === "rdest") { ui.rdest = el.value; }
 });
-document.addEventListener("input", e => { const tl = curTool(); if (tl?.input && e.target.closest("[data-ln]")) tl.input(e.target); });
+document.addEventListener("input", e => { const tl = curTool(); if (tl?.input && e.target.closest('[data-ln]:not([type=checkbox]), [data-field="num"][data-player]')) tl.input(e.target); });
 document.addEventListener("mousedown", e => { const tl = curTool(); if (tl?.down) tl.down(e); });
 document.addEventListener("mouseup", e => { const tl = curTool(); if (tl?.up && tl.up(e)) rerenderTool(); });
 document.addEventListener("keydown", e => {

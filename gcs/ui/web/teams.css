@@ -6,7 +6,7 @@
 #teams .identity small { display:block; font-size:15px; margin-top:5px }
 #teams .identity img,#teams .badge { width:68px; height:68px; object-fit:contain; border-radius:12px; padding:6px; flex:none }
 #teams .badge { display:grid; place-items:center; font:bold 16px system-ui }
-#teams .details { padding:20px; margin-top:auto }
+#teams .details { padding:20px; flex:1; display:flex; flex-direction:column }
 #teams .actions { margin-top:20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center }
 #teams .actions .primary { margin-left:auto }
 #teams .identity + .form { margin-top:20px }
@@ -16,3 +16,33 @@
 #teams .preview { border-radius:10px; margin:18px 0 }
 #brand a { color:var(--text); text-decoration:none; display:flex; align-items:center; gap:8px }
 #brand img { object-fit:contain }
+.portrait { display:inline-grid; place-items:center; width:44px; height:44px; border-radius:50%; object-fit:cover; background:var(--hl2); font-size:24px; flex:none }
+#teams #portrait .portrait { width:68px; height:68px }
+#teams .item { grid-template-columns: auto 1fr auto; overflow-wrap:anywhere }
+.squad { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:8px }
+.squad .participant { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--line); border-radius:10px }
+.squad .participant.selected { background:var(--hl2); border-color:var(--own) }
+.squad label { display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; overflow-wrap:anywhere }
+.squad input[type=text] { width:62px }
+.squad select { width:auto; padding:4px }
+
+#teams .team-card .actions {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-top:auto; padding-top:20px;
+}
+#teams .team-card .btn { justify-content:center; padding:0 6px }
+#teams .team-card .primary, #teams .unavailable { grid-column:1/-1; margin:0 }
+#teams .unavailable { display:grid; place-items:center; min-height:38px; font-size:14px; text-align:center }
+.photo-crop {
+  width:min(440px,94vw); padding:22px; background:var(--panel); color:var(--text);
+  border:1px solid var(--line); border-radius:16px;
+}
+.photo-crop::backdrop { background:rgba(0,0,0,.68) }
+.photo-crop h2 { margin:0; font-size:22px; text-transform:none }
+.photo-crop canvas {
+  display:block; width:min(100%,46vh); margin:16px auto; aspect-ratio:1; border-radius:50%;
+  box-shadow:0 0 0 2px var(--own); cursor:grab; touch-action:none;
+}
+.photo-crop canvas:active { cursor:grabbing }
+.photo-crop input[type=range] { flex:1; accent-color:var(--own) }
+.photo-crop footer { margin-top:20px }

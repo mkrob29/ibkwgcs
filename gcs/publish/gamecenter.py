@@ -220,7 +220,7 @@ def build(game, step_s=0.1, names=True, ball=True, youtube=None):
     lines = LU.load(game.path("lineup")) if game.exists("lineup") else None
     goalies = set(LU.goalies(lines)) if lines else set()
     line_of = LU.line_of(lines) if lines else {}
-    roster = {q["num"]: q["name"] for q in flash.get("roster", [])} if names else {}
+    roster = LU.player_names(game, flash) if names else {}
     players = []
     for (team, who), d in pl.groupby(["team", "player"]):
         d = d.sort_values("frame")

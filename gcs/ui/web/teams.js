@@ -16,7 +16,7 @@ const activeTeam = params.get("team") || (location.hash && sessionStorage.getIte
   try {
     const teams = await (await fetch("/api/teams")).json();
     const current = teams.find(p => p.id === activeTeam);
-    const profile = current || teams.find(p => p.id === params.get("edit"));
+    const profile = current || teams.find(p => p.id === (params.get("edit") || params.get("roster")));
     if (profile) applyTeamTheme(profile);
     if (current?.sport === "floorball") {
       sessionStorage.setItem("studio.team", current.id);
@@ -33,14 +33,15 @@ const activeTeam = params.get("team") || (location.hash && sessionStorage.getIte
     brand.innerHTML = '<a href="/"><i class="bi bi-grid"></i> Game Center Studio</a>';
     main.innerHTML = '<section id="teams"></section>';
     const root = main.firstChild;
+    if (profile && params.has("roster")) return await manageRoster(root, profile, esc);
     const editing = teams.find(p => p.id === params.get("edit"));
     if (!editing && !params.has("new")) {
       root.innerHTML = `<div class="row"><h1>My teams</h1><span class="spacer"></span><a class="btn primary" href="/?new"><i class="bi bi-plus-lg"></i> Create team</a></div>
         <div class="team-grid">${teams.map(p => `<article class="pane team-card">${identity(p)}
-        <div class="details">${(p.sport === "soccer" ? soccerModes : modes)[p.mode]} · ${size(p.rink)} m
-        <div class="muted">${p.sport === "soccer" ? "Profile only · processing coming later" : p.count + (p.count === 1 ? " game" : " games")}</div>
-        <div class="actions"><a class="btn" href="/?edit=${p.id}"><i class="bi bi-gear"></i> Settings</a>
-        ${p.sport === "floorball" ? `<a class="btn primary" href="/?team=${p.id}">Open team →</a>` : ""}</div></div></article>`).join("")}</div>`;
+        <div class="details"><div>${p.sport === "soccer" ? p.mode + " · Half field" : modes[p.mode]} · ${size(p.rink)} m</div>
+        <div class="muted">${p.sport === "soccer" ? "Profile only" : p.count + (p.count === 1 ? " game" : " games")}</div>
+        <div class="actions"><a class="btn" href="/?roster=${p.id}">Roster</a><a class="btn" href="/?edit=${p.id}"><i class="bi bi-gear"></i> Settings</a>
+        ${p.sport === "floorball" ? `<a class="btn primary" href="/?team=${p.id}">Open team →</a>` : '<span class="muted unavailable">Soccer processing coming later</span>'}</div></div></article>`).join("")}</div>`;
       return;
     }
     const p = editing || {name:"", short:"", sport:"floorball", mode:"5+1", rink:{preset:"large"},

@@ -12,7 +12,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..core import packages, teams
+from ..core import packages, teams, roster
 from ..core.catalog import EXPORT_BY_ID, TOOL_BY_ID
 from ..core.config import Config
 from ..core.layout import FILES, Game, create_game, is_dir
@@ -205,7 +205,8 @@ def api_put_file(b):
     return {"path": str(altcam.put(find(b["game"]), b["key"], b["path"]))}
 
 
-POST = {"team": lambda b: teams.save(CFG, b), "clipfile_save": api_clipfile_save, "render_check": api_render_check, "render_files": api_render_files,
+POST = {"player": lambda b: roster.update(CFG, b), "team": lambda b: teams.save(CFG, b),
+        "clipfile_save": api_clipfile_save, "render_check": api_render_check, "render_files": api_render_files,
         "put_file": api_put_file, "run": api_run, "export": api_export, "settings": api_settings, "new": api_new, "add": api_add,
         "remove": api_remove, "link": api_link, "machine": api_machine, "folder_export": api_folder_export,
         "folder_import": api_folder_import, "folder_open": api_folder_open,
@@ -400,6 +401,10 @@ class Handler(BaseHTTPRequestHandler):
                 if WEB not in p.parents:
                     raise ApiError("not found", 404)
                 return self._file(p)
+            if u.path == "/api/roster":
+                return self._send(200, roster.players(CFG, q["team"]))
+            if u.path == "/api/player-photo" and re.fullmatch("[a-f0-9]{32}", q.get("id", "")):
+                return self._file(CFG.dir / "player-photos" / (q["id"] + ".jpg"))
             if u.path == "/api/teams":
                 return self._send(200, list(teams.listing(CFG)))
             if u.path == "/api/logo" and re.fullmatch("[a-f0-9]{32}", q.get("id", "")):

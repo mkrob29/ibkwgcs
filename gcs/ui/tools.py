@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from ..core import ffmpeg, runner
+from ..core import ffmpeg, runner, roster
 from ..core.settings import game_fps
 
 
@@ -138,14 +138,20 @@ def lineup_get(game, q):
     fl = game.read_json("flash") if game.exists("flash") else {}
     lu = game.read_json("lineup") if game.exists("lineup") else None
     pl = play(game)
-    return {"lineup": lu, "slots": mode_slots(pl["mode"], (lu or {}).get("lines")), "mode": pl["label"],
+    return {"lineup": lu, "players": roster.for_game(game), "slots": mode_slots(pl["mode"], (lu or {}).get("lines")), "mode": pl["label"],
             "roster": [r for r in fl.get("roster", []) if r.get("num") not in (None, "")]}
 
 
 def lineup_post(game, b):
     from ..data import lineup as LU
     d = {"lines": b["lines"]}
-    LU.parse(d)                         # raises with a readable message
+    lines = LU.parse(d)
+    if "players" in b:
+        nums = LU.numbers(lines)
+        if not nums:
+            raise ToolError("Select a player or enter a jersey number in a line")
+        if b["players"]:
+            d["players"] = roster.selection(game, b["players"], nums)
     save(game, "lineup", d)
 
 

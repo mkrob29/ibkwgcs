@@ -37,8 +37,9 @@ straightens the fisheye picture, makes a 1080p viewing copy for the editors.
 
 **CLI:** `gcs files <game> /Volumes/SD/DCIM/*.MP4` then `gcs tool <game> prepare_video`.
 
-Meanwhile: [Match record](tools/match-record.md) → **Fetch** (`gcs tool <game> flash`)
-for the roster, goals and penalties (or enter them by hand), and the [Lineup](tools/lineup.md) **(you)**.
+While video processing runs, select the players in [Lineup](tools/lineup.md).
+You can also fetch a [Match record](tools/match-record.md) for goals and penalties
+or enter it by hand. The lineup works without a match record.
 
 ## 3. Setup by hand (10–20 minutes, needs the straightened video)
 

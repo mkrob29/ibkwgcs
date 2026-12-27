@@ -62,7 +62,7 @@ STEPS = [
       func="gcs.video.sync:run", note="the renders from the original correct any offset found"),
     S("flash", "Match record from Floorballflash", "prepare", "quick", (), ("flash",),
       func="gcs.publish.flash:fetch_step", note="needs flash_game_id in the game settings"),
-    S("lineup", "Lineup", "prepare", "person", ("flash",), ("lineup",), tool="lineup"),
+    S("lineup", "Lineup", "prepare", "person", (), ("lineup",), optional=("flash",), tool="lineup"),
     S("rink", "Rink corners", "prepare", "person", ("view",), ("rink",), tool="rink"),
     S("periods", "Play periods", "prepare", "person", ("view",), ("periods",), tool="periods"),
     S("calibrate", "Precise rink", "prepare", "person", ("view", "rink"), ("rink_precise",),

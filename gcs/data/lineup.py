@@ -120,3 +120,11 @@ def grid(players, lines, cols=6):
 def order(players, lines):
     """players in lineup order (lines, slots), the rest by number"""
     return [p for _, row in grid(list(players), lines) for p in row if p]
+
+
+def player_names(game, record):
+    """Match-specific numbers take precedence over the optional match record."""
+    names = {str(r["num"]): r.get("name") for r in record.get("roster", []) if r.get("num") is not None}
+    if game.exists("lineup"):
+        names.update({p["num"]: p["name"] for p in game.read_json("lineup").get("players", [])})
+    return names
