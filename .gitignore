@@ -7,3 +7,5 @@ dist/
 ._*
 .DS_Store
 ui_dummy/
+AGENTS.md
+agents.md
